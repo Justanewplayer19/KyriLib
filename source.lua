@@ -7577,6 +7577,7 @@ function kyri.new(title, options)
         rebind(kyri.island({
             title = w.title,
             icon = options.Icon,
+            image = options.Image,
             letter = (w.title or "k"):sub(1, 1):upper(),
             bars = false,
             seek = false,

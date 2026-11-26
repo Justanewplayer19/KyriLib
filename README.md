@@ -173,6 +173,8 @@ Full docs: [https://justanewplayer19.github.io/KyriLib](https://justanewplayer19
 | `Splash` | bool | `true`. the logo screen |
 | `SplashTime` | number | `1.5`. seconds the logo holds before fading |
 | `Logo` | string | your own asset id for the splash, tried before the built-in one |
+| `Icon` | string | island mode. glyph on the artwork tile when there is no `Image` |
+| `Image` | string | island mode. asset id drawn as the artwork tile, e.g. a game icon |
 
 ### Window methods
 
