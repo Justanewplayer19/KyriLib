@@ -226,81 +226,161 @@ function kyri.copybox(text, title)
     gui:SetAttribute("kyri", true)
 
     local t = kyri.theme
+    local tw = kyri.svc.tw
+    local fast = TweenInfo.new(0.16)
+
+    local scrim = make("TextButton", {
+        Size = UDim2.fromScale(1, 1),
+        BackgroundColor3 = Color3.new(0, 0, 0),
+        BackgroundTransparency = 1,
+        Text = "",
+        AutoButtonColor = false,
+        Parent = gui
+    })
 
     local box = make("Frame", {
-        Size = UDim2.fromOffset(440, 150),
+        Size = UDim2.fromOffset(400, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
         Position = UDim2.fromScale(0.5, 0.5),
         AnchorPoint = Vector2.new(0.5, 0.5),
         BackgroundColor3 = t.bg,
+        BackgroundTransparency = 1,
         Parent = gui
     })
-    make("UICorner", {CornerRadius = UDim.new(0, 12), Parent = box})
-    make("UIStroke", {Color = t.border, Thickness = 1, Transparency = 0.3, Parent = box})
+    make("UICorner", {CornerRadius = UDim.new(0, 14), Parent = box})
+    local box_s = make("UIStroke", {Color = t.border, Thickness = 1, Transparency = 1, Parent = box})
+    make("UIPadding", {
+        PaddingLeft = UDim.new(0, 18),
+        PaddingRight = UDim.new(0, 18),
+        PaddingTop = UDim.new(0, 16),
+        PaddingBottom = UDim.new(0, 16),
+        Parent = box
+    })
+    make("UIListLayout", {
+        Padding = UDim.new(0, 10),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+        Parent = box
+    })
 
-    make("TextLabel", {
-        Size = UDim2.new(1, -28, 0, 20),
-        Position = UDim2.fromOffset(16, 14),
+    local head = make("TextLabel", {
+        Size = UDim2.new(1, 0, 0, 18),
         BackgroundTransparency = 1,
         Text = title or "copy this",
         TextColor3 = t.text,
+        TextTransparency = 1,
         Font = Enum.Font.GothamBold,
         TextSize = 15,
         TextXAlignment = Enum.TextXAlignment.Left,
+        LayoutOrder = 1,
         Parent = box
     })
 
-    make("TextLabel", {
-        Size = UDim2.new(1, -28, 0, 16),
-        Position = UDim2.fromOffset(16, 34),
+    local hint = make("TextLabel", {
+        Size = UDim2.new(1, 0, 0, 14),
         BackgroundTransparency = 1,
-        Text = "select the text and copy it with ctrl+c",
+        Text = "highlight it, then ctrl+c",
         TextColor3 = t.subtext,
+        TextTransparency = 1,
         Font = Enum.Font.Gotham,
         TextSize = 12,
         TextXAlignment = Enum.TextXAlignment.Left,
+        LayoutOrder = 2,
         Parent = box
     })
 
+    local well = make("Frame", {
+        Size = UDim2.new(1, 0, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundColor3 = t.container,
+        BackgroundTransparency = 1,
+        LayoutOrder = 3,
+        Parent = box
+    })
+    make("UICorner", {CornerRadius = UDim.new(0, 10), Parent = well})
+    make("UIPadding", {
+        PaddingLeft = UDim.new(0, 12),
+        PaddingRight = UDim.new(0, 12),
+        PaddingTop = UDim.new(0, 10),
+        PaddingBottom = UDim.new(0, 10),
+        Parent = well
+    })
+
+    -- TextEditable false still focuses and selects, so the text can be taken
+    -- with ctrl+c but never typed over
     local field = make("TextBox", {
-        Size = UDim2.new(1, -32, 0, 52),
-        Position = UDim2.fromOffset(16, 58),
-        BackgroundColor3 = t.element,
+        Size = UDim2.new(1, 0, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundTransparency = 1,
         Text = text or "",
         TextColor3 = t.text,
+        TextTransparency = 1,
         Font = Enum.Font.Code,
-        TextSize = 12,
+        TextSize = 13,
         TextWrapped = true,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextYAlignment = Enum.TextYAlignment.Top,
         ClearTextOnFocus = false,
-        TextEditable = true,
-        Parent = box
+        TextEditable = false,
+        MultiLine = true,
+        Parent = well
     })
-    make("UICorner", {CornerRadius = UDim.new(0, 8), Parent = field})
-    make("UIPadding", {
-        PaddingLeft = UDim.new(0, 10),
-        PaddingRight = UDim.new(0, 10),
-        PaddingTop = UDim.new(0, 8),
-        Parent = field
+
+    local row = make("Frame", {
+        Size = UDim2.new(1, 0, 0, 30),
+        BackgroundTransparency = 1,
+        LayoutOrder = 4,
+        Parent = box
     })
 
     local close = make("TextButton", {
-        Size = UDim2.fromOffset(72, 26),
-        Position = UDim2.new(1, -16, 1, -14),
-        AnchorPoint = Vector2.new(1, 1),
-        BackgroundColor3 = t.element,
+        Size = UDim2.fromOffset(84, 30),
+        Position = UDim2.fromScale(1, 0),
+        AnchorPoint = Vector2.new(1, 0),
+        BackgroundColor3 = t.accent,
+        BackgroundTransparency = 1,
         Text = "done",
-        TextColor3 = t.text,
+        TextColor3 = Color3.new(1, 1, 1),
+        TextTransparency = 1,
         Font = Enum.Font.GothamMedium,
         TextSize = 13,
         AutoButtonColor = false,
-        Parent = box
+        Parent = row
     })
     make("UICorner", {CornerRadius = UDim.new(0, 8), Parent = close})
-    close.MouseButton1Click:Connect(function() gui:Destroy() end)
+
+    local function shut()
+        tw:Create(scrim, fast, {BackgroundTransparency = 1}):Play()
+        tw:Create(box, fast, {BackgroundTransparency = 1}):Play()
+        tw:Create(box_s, fast, {Transparency = 1}):Play()
+        for i,v in pairs({head, hint, field, close}) do
+            tw:Create(v, fast, {TextTransparency = 1}):Play()
+        end
+        tw:Create(well, fast, {BackgroundTransparency = 1}):Play()
+        tw:Create(close, fast, {BackgroundTransparency = 1}):Play()
+        task.delay(0.2, function() pcall(function() gui:Destroy() end) end)
+    end
+
+    close.MouseButton1Click:Connect(shut)
+    scrim.MouseButton1Click:Connect(shut)
+    close.MouseEnter:Connect(function()
+        tw:Create(close, fast, {BackgroundTransparency = 0.15}):Play()
+    end)
+    close.MouseLeave:Connect(function()
+        tw:Create(close, fast, {BackgroundTransparency = 0}):Play()
+    end)
+
+    tw:Create(scrim, fast, {BackgroundTransparency = 0.45}):Play()
+    tw:Create(box, fast, {BackgroundTransparency = 0}):Play()
+    tw:Create(box_s, fast, {Transparency = 0.35}):Play()
+    tw:Create(well, fast, {BackgroundTransparency = 0}):Play()
+    tw:Create(close, fast, {BackgroundTransparency = 0}):Play()
+    tw:Create(head, fast, {TextTransparency = 0}):Play()
+    tw:Create(hint, fast, {TextTransparency = 0.2}):Play()
+    tw:Create(field, fast, {TextTransparency = 0}):Play()
+    tw:Create(close, fast, {TextTransparency = 0}):Play()
 
     task.spawn(function()
-        task.wait(0.1)
+        task.wait(0.12)
         pcall(function()
             field:CaptureFocus()
             field.CursorPosition = #field.Text + 1
