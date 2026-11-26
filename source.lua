@@ -9749,6 +9749,9 @@ function kyri.new(title, options)
         table.insert(w.tabs, tab)
 
         if not w.active then
+            -- claim it before yielding. tabs built back to back in one frame all
+            -- saw a nil active through the wait and every page turned itself on
+            w.active = tab
             task.wait()
             page.Visible = true
             kyri.svc.tw:Create(btn, ti, {BackgroundColor3 = t.hover}):Play()
@@ -9757,7 +9760,6 @@ function kyri.new(title, options)
             if tab.icon then
                 kyri.svc.tw:Create(tab.icon, ti, {ImageColor3 = t.text}):Play()
             end
-            w.active = tab
         end
 
         return tab
