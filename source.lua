@@ -1789,6 +1789,113 @@ function kyri.island(opts)
 
     return isl
 end
+function kyri.splash(options)
+    options = options or {}
+    local localPlayer = kyri.svc.plr.LocalPlayer
+
+    local load_gui = make("ScreenGui", {
+        Name = rnd(),
+        ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+        ResetOnSpawn = false,
+        IgnoreGuiInset = true,
+        DisplayOrder = 999999999,
+        Parent = localPlayer.PlayerGui
+    })
+    load_gui:SetAttribute("kyri", true)
+
+    local logo = make("ImageLabel", {
+        Size = UDim2.fromOffset(300, 300),
+        Position = UDim2.fromScale(0.5, 0.5),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        BackgroundTransparency = 1,
+        Image = "",
+        ImageTransparency = 1,
+        Parent = load_gui
+    })
+
+    local loaded = false
+
+    task.spawn(function()
+        if options.Splash == false then
+            load_gui:Destroy()
+            loaded = true
+            return
+        end
+
+        local url = "https://raw.githubusercontent.com/Justanewplayer19/KyriLib/refs/heads/main/kyriliblogo.png"
+        local path = "kyrilib_logo.png"
+        local shown = false
+
+        local function try(img)
+            if not img or img == "" then return false end
+
+            local probe = make("ImageLabel", {
+                Size = UDim2.fromOffset(1, 1),
+                BackgroundTransparency = 1,
+                Image = img,
+                Parent = load_gui
+            })
+
+            pcall(function() kyri.svc.cp:PreloadAsync({probe}) end)
+            local t0 = os.clock()
+            while not probe.IsLoaded and os.clock() - t0 < 1.5 do
+                task.wait(0.05)
+            end
+
+            local got = probe.IsLoaded
+            probe:Destroy()
+            if got then logo.Image = img end
+            return got
+        end
+
+        if options.Logo then
+            shown = try(options.Logo)
+        end
+
+        if not shown and isfile and writefile and not isfile(path) then
+            local data = http_get(url)
+            if data then pcall(function() writefile(path, data) end) end
+        end
+
+        if not shown and isfile and getcustomasset and isfile(path) then
+            pcall(function() shown = try(getcustomasset(path)) end)
+        end
+
+        if not shown then
+            shown = try("rbxassetid://88259917092947")
+        end
+
+        local mark = logo
+        if not shown then
+            logo:Destroy()
+            mark = make("TextLabel", {
+                Size = UDim2.fromOffset(460, 140),
+                Position = UDim2.fromScale(0.5, 0.5),
+                AnchorPoint = Vector2.new(0.5, 0.5),
+                BackgroundTransparency = 1,
+                Text = "KyriLib",
+                TextColor3 = Color3.fromRGB(238, 236, 230),
+                TextTransparency = 1,
+                Font = Enum.Font.Merriweather,
+                TextSize = 64,
+                Parent = load_gui
+            })
+        end
+
+        local into = shown and {ImageTransparency = 0} or {TextTransparency = 0}
+        local outof = shown and {ImageTransparency = 1} or {TextTransparency = 1}
+
+        kyri.svc.tw:Create(mark, TweenInfo.new(0.4), into):Play()
+        task.wait(options.SplashTime or 1.5)
+        kyri.svc.tw:Create(mark, TweenInfo.new(0.4), outof):Play()
+        task.wait(0.4)
+        load_gui:Destroy()
+        loaded = true
+    end)
+
+    repeat task.wait() until loaded
+end
+
 local sha_k = {
     0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
     0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
@@ -7020,113 +7127,6 @@ function kyri.spotify(opts)
 
     if getgenv then getgenv().__kyri_spotify = sp end
     return sp
-end
-
-function kyri.splash(options)
-    options = options or {}
-    local localPlayer = kyri.svc.plr.LocalPlayer
-
-    local load_gui = make("ScreenGui", {
-        Name = rnd(),
-        ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-        ResetOnSpawn = false,
-        IgnoreGuiInset = true,
-        DisplayOrder = 999999999,
-        Parent = localPlayer.PlayerGui
-    })
-    load_gui:SetAttribute("kyri", true)
-
-    local logo = make("ImageLabel", {
-        Size = UDim2.fromOffset(300, 300),
-        Position = UDim2.fromScale(0.5, 0.5),
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        BackgroundTransparency = 1,
-        Image = "",
-        ImageTransparency = 1,
-        Parent = load_gui
-    })
-
-    local loaded = false
-
-    task.spawn(function()
-        if options.Splash == false then
-            load_gui:Destroy()
-            loaded = true
-            return
-        end
-
-        local url = "https://raw.githubusercontent.com/Justanewplayer19/KyriLib/refs/heads/main/kyriliblogo.png"
-        local path = "kyrilib_logo.png"
-        local shown = false
-
-        local function try(img)
-            if not img or img == "" then return false end
-
-            local probe = make("ImageLabel", {
-                Size = UDim2.fromOffset(1, 1),
-                BackgroundTransparency = 1,
-                Image = img,
-                Parent = load_gui
-            })
-
-            pcall(function() kyri.svc.cp:PreloadAsync({probe}) end)
-            local t0 = os.clock()
-            while not probe.IsLoaded and os.clock() - t0 < 1.5 do
-                task.wait(0.05)
-            end
-
-            local got = probe.IsLoaded
-            probe:Destroy()
-            if got then logo.Image = img end
-            return got
-        end
-
-        if options.Logo then
-            shown = try(options.Logo)
-        end
-
-        if not shown and isfile and writefile and not isfile(path) then
-            local data = http_get(url)
-            if data then pcall(function() writefile(path, data) end) end
-        end
-
-        if not shown and isfile and getcustomasset and isfile(path) then
-            pcall(function() shown = try(getcustomasset(path)) end)
-        end
-
-        if not shown then
-            shown = try("rbxassetid://88259917092947")
-        end
-
-        local mark = logo
-        if not shown then
-            logo:Destroy()
-            mark = make("TextLabel", {
-                Size = UDim2.fromOffset(460, 140),
-                Position = UDim2.fromScale(0.5, 0.5),
-                AnchorPoint = Vector2.new(0.5, 0.5),
-                BackgroundTransparency = 1,
-                Text = "KyriLib",
-                TextColor3 = Color3.fromRGB(238, 236, 230),
-                TextTransparency = 1,
-                Font = Enum.Font.Merriweather,
-                TextSize = 64,
-                Parent = load_gui
-            })
-        end
-
-        local into = shown and {ImageTransparency = 0} or {TextTransparency = 0}
-        local outof = shown and {ImageTransparency = 1} or {TextTransparency = 1}
-
-        kyri.svc.tw:Create(mark, TweenInfo.new(0.4), into):Play()
-        task.wait(options.SplashTime or 1.5)
-        kyri.svc.tw:Create(mark, TweenInfo.new(0.4), outof):Play()
-        task.wait(0.4)
-        load_gui:Destroy()
-        loaded = true
-    end)
-
-    repeat task.wait() until loaded
 end
 
 function kyri.new(title, options)
